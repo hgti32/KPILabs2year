@@ -1,13 +1,14 @@
-```erDiagram
-User |o--o{ Cart : has
-User ||--o{ Order : places
-Product ||--|{ ProductVariant : "has variants"
-Cart ||--o{ CartItem : contains
-ProductVariant ||--o{ CartItem : "refers to"
-Order ||--|{ OrderItem : contains
-ProductVariant ||--o{ OrderItem : "refers to"
-Order ||--o{ Payment : paid_by
-Order ||--|| Shipment : shipped_via
+```mermaid
+erDiagram
+    User |o--o{ Cart : has
+    User ||--o{ Order : places
+    Product ||--|{ ProductVariant : "has variants"
+    Cart ||--o{ CartItem : contains
+    ProductVariant ||--o{ CartItem : "refers to"
+    Order ||--|{ OrderItem : contains
+    ProductVariant ||--o{ OrderItem : "refers to"
+    Order ||--o{ Payment : paid_by
+    Order ||--o| Shipment : shipped_via
 
     User {
         name string
@@ -38,8 +39,6 @@ Order ||--|| Shipment : shipped_via
         unit_price decimal
     }
     Payment {
-        id PK
-        order_id FK
         payment_method string
         payment_status string
     }
@@ -47,3 +46,4 @@ Order ||--|| Shipment : shipped_via
         tracking_number string
         delivery_status string
     }
+```
