@@ -1,25 +1,30 @@
+# Діаграма прецедентів
+
+Узагальнення покупця від відвідувача — суцільна лінія з порожнім трикутником. `include` і `extend` лишаються пунктирними.
+
 ```mermaid
-flowchart TB
-    visitor["Відвідувач"]
-    buyer["Покупець"]
-    buyer -.->|узагальнення| visitor
+classDiagram
+    direction TB
+    class visitor["Відвідувач"]
+    class buyer["Покупець"]
+    buyer --|> visitor
 
-    catalog(["Переглянути каталог"])
-    cart(["Зібрати кошик"])
-    login(["Увійти"])
-    place(["Оформити замовлення"])
-    confirm(["Підтвердити позиції і суму"])
-    pay(["Сплатити замовлення"])
-    retry(["Повторити оплату"])
-    status(["Переглянути статус замовлення"])
+    class catalog["Переглянути каталог"]
+    class cartuc["Зібрати кошик"]
+    class login["Увійти"]
+    class place["Оформити замовлення"]
+    class confirm["Підтвердити позиції і суму"]
+    class pay["Сплатити замовлення"]
+    class retry["Повторити оплату"]
+    class status["Переглянути статус замовлення"]
 
-    visitor --- catalog
-    visitor --- cart
-    visitor --- login
-    buyer --- place
-    buyer --- pay
-    buyer --- status
+    visitor --> catalog
+    visitor --> cartuc
+    visitor --> login
+    buyer --> place
+    buyer --> status
 
-    place -.->|include| confirm
-    retry -.->|extend після невдалої спроби| pay
+    place ..> confirm : include
+    pay ..> place : extend коли замовлення створене
+    retry ..> pay : extend після невдалої спроби
 ```
