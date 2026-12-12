@@ -11,39 +11,39 @@ erDiagram
     Order ||--o| Shipment : shipped_via
 
     User {
-        name string
-        email string
+        string name
+        string email
     }
     Product {
-        title string
-        description string
+        string title
+        string description
     }
     ProductVariant {
-        size string
-        color string
-        price decimal
-        stock int
+        string size
+        string color
+        decimal price
+        int stock
     }
     Cart {
-        session_id string
+        string session_id
     }
     CartItem {
-        quantity int
+        int quantity
     }
     Order {
-        status string
-        total_amount decimal
+        string status
+        decimal total_amount
     }
     OrderItem {
-        quantity int
-        unit_price decimal
+        int quantity
+        decimal unit_price
     }
     Payment {
-        payment_method string
-        payment_status string
+        string payment_method
+        string payment_status
     }
     Shipment {
-        tracking_number string
-        delivery_status string
+        string tracking_number
+        string delivery_status
     }
 ```
