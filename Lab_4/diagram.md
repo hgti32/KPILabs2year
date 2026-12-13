@@ -2,19 +2,22 @@
 
 Одна activity-діаграма на весь процес. Чотири шляхи Лаби 2 проходять по ній різними гілками.
 
+Спробу оплати починає покупець. Успіх і відхилена спроба обидва проходять через `сплатити()`. Після відповіді оплати паралельно йдуть дві дії: статус лишається «створено» і підсумок покупцю.
+
 ```mermaid
 flowchart TD
     start([початок]) --> sendSubmit
 
     subgraph buyer [Покупець]
         sendSubmit["надсилає submitOrder"]
+        sendPay["надсилає сплатити"]
         hearEmpty["приймає: замовлення не створено, і не відповідає"]
         hearStock["приймає: замовлення не створено, і не відповідає"]
         hearOk["приймає: замовлення створено, і не відповідає"]
         hearKeep["приймає: замовлення не видалено, і не відповідає"]
     end
 
-    subgraph ord [Замовлення]
+    subgraph place [Оформлення]
         acceptSubmit["приймає submitOrder"]
         sendLines["надсилає lines і чекає"]
         empty{"список порожній?"}
@@ -24,18 +27,17 @@ flowchart TD
         price["setUnitPrice 800"]
         total["сума 1600"]
         make["create: створено, 1600"]
-        declined{"відхилена спроба в цьому оформленні?"}
-        sendPay["надсилає recordAttempt неуспішно і чекає"]
-        keep["статус лишається створено"]
-        noPay["оплати в цьому проході немає"]
+        acceptPay["приймає сплатити"]
+        sendAttempt["надсилає recordAttempt і чекає"]
+        result{"результат спроби?"}
         tellEmpty["надсилає: замовлення не створено"]
         tellStock["надсилає: замовлення не створено, кошик без змін"]
         forkOk(("fork"))
-        noShipOk["відправлення не створюється"]
+        holdOk["лишає статус створено"]
         tellOk["надсилає: замовлення створено, і не чекає"]
         joinOk(("join"))
         forkKeep(("fork"))
-        noShipKeep["відправлення не створюється"]
+        holdKeep["лишає статус створено"]
         tellKeep["надсилає: замовлення не видалено, і не чекає"]
         joinKeep(("join"))
         stopEmpty([кінець])
@@ -53,7 +55,7 @@ flowchart TD
     end
 
     subgraph payment [Оплата]
-        payReply["відповідає: спроба збережена"]
+        payReply["відповідає результатом спроби"]
     end
 
     sendSubmit -->|повідомлення| acceptSubmit
@@ -74,23 +76,23 @@ flowchart TD
     more -->|так| sendStock
     more -->|ні| total
     total --> make
-    make --> declined
-    declined -->|так| sendPay
-    sendPay -->|повідомлення| payReply
-    payReply --> keep
-    keep --> forkKeep
-    forkKeep --> noShipKeep
-    forkKeep --> tellKeep
-    noShipKeep --> joinKeep
-    tellKeep -->|без очікування| hearKeep
-    hearKeep --> joinKeep
-    joinKeep --> stopKeep
-    declined -->|ні| noPay
-    noPay --> forkOk
-    forkOk --> noShipOk
+    make --> sendPay
+    sendPay -->|повідомлення| acceptPay
+    acceptPay --> sendAttempt
+    sendAttempt -->|повідомлення| payReply
+    payReply --> result
+    result -->|успішно| forkOk
+    forkOk --> holdOk
     forkOk --> tellOk
-    noShipOk --> joinOk
+    holdOk --> joinOk
     tellOk -->|без очікування| hearOk
     hearOk --> joinOk
     joinOk --> stopOk
+    result -->|неуспішно| forkKeep
+    forkKeep --> holdKeep
+    forkKeep --> tellKeep
+    holdKeep --> joinKeep
+    tellKeep -->|без очікування| hearKeep
+    hearKeep --> joinKeep
+    joinKeep --> stopKeep
 ```
