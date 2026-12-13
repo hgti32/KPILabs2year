@@ -3,22 +3,23 @@
 ```mermaid
 sequenceDiagram
     actor Buyer as Покупець
+    participant Handler as Оформлення
     participant Cart as Кошик
     participant Variant as Варіант
-    participant Order as Замовлення
 
-    Buyer->>Order: submitOrder()
-    activate Order
-    Order->>Cart: lines()
-    Cart-->>Order: 1 позиція, 2 шт
+    Buyer->>Handler: submitOrder()
+    activate Handler
+    Handler->>Cart: lines()
+    Cart-->>Handler: 1 позиція, 2 шт
     loop по позиціях кошика
-        Order->>Variant: stock()
-        Variant-->>Order: 5
-        Order->>Order: stockEnough(2)
-        Order->>Order: setUnitPrice(800)
+        Handler->>Variant: stock()
+        Variant-->>Handler: 5
+        Handler->>Handler: stockEnough(2)
     end
-    Order->>Order: create(створено, 1600)
-    Note over Order: відправлення не створюється
-    Order-->>Buyer: замовлення створено
-    deactivate Order
+    create participant Order as Замовлення
+    Handler->>Order: create(створено, 1600)
+    Note over Order: unit_price 800, відправлення не створюється
+    Order-->>Handler: замовлення створено
+    Handler-->>Buyer: замовлення створено
+    deactivate Handler
 ```
