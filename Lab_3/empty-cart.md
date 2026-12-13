@@ -3,15 +3,13 @@
 ```mermaid
 sequenceDiagram
     actor Buyer as Покупець
+    participant Handler as Оформлення
     participant Cart as Кошик
-    participant Order as Замовлення
 
-    Buyer->>Order: submitOrder()
-    activate Order
-    Order->>Cart: lines()
-    Cart-->>Order: порожній список
-    opt кошик без позицій
-        Order-->>Buyer: замовлення не створено
-    end
-    deactivate Order
+    Buyer->>Handler: submitOrder()
+    activate Handler
+    Handler->>Cart: lines()
+    Cart-->>Handler: порожній список
+    Handler-->>Buyer: замовлення не створено
+    deactivate Handler
 ```
