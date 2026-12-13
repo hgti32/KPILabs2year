@@ -1,36 +1,72 @@
 # Компоненти магазину одягу
 
-Стрілка «потребує X»: джерело має required-інтерфейс X, ціль його надає.
+Вузол у дужках — інтерфейс. Стрілка «надає» йде від компонента, який його надає. Стрілка «потребує» йде від того, кому він потрібен.
+
+Успіх і відхилена спроба користуються тими самими `сплатити()`, `recordAttempt()` і результатом шлюзу. Порожній кошик і малий залишок до цих інтерфейсів не доходять.
 
 ```mermaid
 flowchart LR
     buyer["Покупець"]
     gateway["Платіжний шлюз"]
+    ifResult(["результат спроби"])
 
     subgraph shop ["Межа системи: магазин одягу"]
+        ifScreen(["екран"])
         ui["UI"]
+        ifSubmit(["submitOrder()"])
+        ifPay["сплатити()"]
         api["API"]
+        ifPlace(["placeOrder()"])
+        ifPaySvc(["сплатити() сервісу"])
+        ifUser(["поточний User"])
         place["Сервіс оформлення"]
+        ifLines(["lines()"])
+        ifStock(["stock()"])
+        ifCreate(["create()"])
+        ifAttempt(["recordAttempt()"])
         cart["Кошик"]
         variant["Варіанти"]
         orders["Замовлення"]
         pay["Оплата"]
+        ifCart(["Cart"])
+        ifVariant(["ProductVariant"])
+        ifOrder(["Order"])
+        ifPayment(["Payment"])
         dao["Data Access"]
+        ifStore(["сховище"])
         db[("БД")]
     end
 
-    buyer -->|потребує екран| ui
-    ui -->|потребує submitOrder| api
-    api -->|потребує placeOrder| place
-    api -->|потребує поточного User| dao
-    place -->|потребує lines| cart
-    place -->|потребує stock| variant
-    place -->|потребує create| orders
-    place -->|потребує recordAttempt| pay
-    cart -->|потребує Cart| dao
-    variant -->|потребує ProductVariant| dao
-    orders -->|потребує Order| dao
-    pay -->|потребує Payment| dao
-    pay -->|потребує результат спроби| gateway
-    dao -->|потребує сховище| db
+    buyer -->|потребує| ifScreen
+    ui -->|надає| ifScreen
+    ui -->|потребує| ifSubmit
+    api -->|надає| ifSubmit
+    ui -->|потребує| ifPay
+    api -->|надає| ifPay
+    api -->|потребує| ifPlace
+    place -->|надає| ifPlace
+    api -->|потребує| ifPaySvc
+    place -->|надає| ifPaySvc
+    api -->|потребує| ifUser
+    dao -->|надає| ifUser
+    place -->|потребує| ifLines
+    cart -->|надає| ifLines
+    place -->|потребує| ifStock
+    variant -->|надає| ifStock
+    place -->|потребує| ifCreate
+    orders -->|надає| ifCreate
+    place -->|потребує| ifAttempt
+    pay -->|надає| ifAttempt
+    cart -->|потребує| ifCart
+    dao -->|надає| ifCart
+    variant -->|потребує| ifVariant
+    dao -->|надає| ifVariant
+    orders -->|потребує| ifOrder
+    dao -->|надає| ifOrder
+    pay -->|потребує| ifPayment
+    dao -->|надає| ifPayment
+    pay -->|потребує| ifResult
+    gateway -->|надає| ifResult
+    dao -->|потребує| ifStore
+    db -->|надає| ifStore
 ```
