@@ -3,29 +3,30 @@
 ```mermaid
 sequenceDiagram
     actor Buyer as Покупець
+    participant Handler as Оформлення
     participant Cart as Кошик
     participant Variant as Варіант
-    participant Order as Замовлення
-    participant Payment as Оплата
 
-    Buyer->>Order: submitOrder()
-    activate Order
-    Order->>Cart: lines()
-    Cart-->>Order: 1 позиція, 2 шт
-    Order->>Variant: stock()
-    Variant-->>Order: 5
-    Order->>Order: stockEnough(2)
-    Order->>Order: setUnitPrice(800)
-    Order->>Order: create(створено, 1600)
-    activate Payment
-    alt результат спроби
-        Order->>Payment: recordAttempt(неуспішно)
-        Payment-->>Order: спроба збережена
-    else успішно
-        Payment-->>Order: не цей сценарій
+    Buyer->>Handler: submitOrder()
+    activate Handler
+    Handler->>Cart: lines()
+    Cart-->>Handler: 1 позиція, 2 шт
+    Handler->>Variant: stock()
+    Variant-->>Handler: 5
+    Handler->>Handler: stockEnough(2)
+    create participant Order as Замовлення
+    Handler->>Order: create(створено, 1600)
+    Note over Order: unit_price 800, відправлення не створюється
+    Buyer->>Handler: сплатити()
+    create participant Payment as Оплата
+    Handler->>+Payment: recordAttempt()
+    alt результат спроби відхилений
+        Payment-->>Handler: неуспішно
+    else результат спроби успішний
+        Payment-->>Handler: успішно
     end
     deactivate Payment
-    Note over Order: у цьому сценарії гілка неуспішно, статус лишається створено
-    Order-->>Buyer: замовлення не видалено
-    deactivate Order
+    Note over Order: у гілці відхилено статус лишається створено
+    Handler-->>Buyer: замовлення не видалено
+    deactivate Handler
 ```
