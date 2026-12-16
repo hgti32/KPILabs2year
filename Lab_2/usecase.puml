@@ -1,0 +1,26 @@
+@startuml
+left to right direction
+
+actor "Відвідувач" as visitor
+actor "Покупець" as buyer
+visitor <|-- buyer
+
+usecase "Переглянути каталог" as catalog
+usecase "Зібрати кошик" as cart
+usecase "Увійти" as login
+usecase "Оформити замовлення" as place
+usecase "Підтвердити позиції і суму" as confirm
+usecase "Сплатити замовлення" as pay
+usecase "Повторити оплату" as retry
+usecase "Переглянути статус замовлення" as status
+
+visitor -- catalog
+visitor -- cart
+visitor -- login
+buyer -- place
+buyer -- status
+
+place .> confirm : <<include>>
+pay .> place : <<extend>>\nколи замовлення створене
+retry .> pay : <<extend>>\nпісля невдалої спроби
+@enduml
