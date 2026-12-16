@@ -17,16 +17,18 @@ sequenceDiagram
     create participant Order as Замовлення
     Handler->>Order: create(створено, 1600)
     Note over Order: unit_price 800, відправлення не створюється
+    Order-->>Handler: замовлення створено
+    Handler-->>Buyer: замовлення створено
     Buyer->>Handler: сплатити()
     create participant Payment as Оплата
     Handler->>+Payment: recordAttempt()
     alt результат спроби відхилений
         Payment-->>Handler: неуспішно
+        Note over Order: статус лишається створено
+        Handler-->>Buyer: замовлення не видалено
     else результат спроби успішний
         Payment-->>Handler: успішно
     end
     deactivate Payment
-    Note over Order: у гілці відхилено статус лишається створено
-    Handler-->>Buyer: замовлення не видалено
     deactivate Handler
 ```
