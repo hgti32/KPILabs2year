@@ -1,0 +1,71 @@
+@startuml
+left to right direction
+
+actor "Покупець" as buyer
+component "Платіжний шлюз" as gateway
+() "результат спроби" as ifResult
+
+rectangle "Магазин одягу" {
+  component "UI" as ui
+  component "API" as api
+  component "Сервіс оформлення" as place
+  component "Кошик" as cart
+  component "Варіанти" as variant
+  component "Замовлення" as orders
+  component "Оплата" as pay
+  component "Data Access" as dao
+  database "БД" as db
+
+  () "екран" as ifScreen
+  () "submitOrder()" as ifSubmit
+  () "сплатити()" as ifPay
+  () "placeOrder()" as ifPlace
+  () "сплатити() сервісу" as ifPaySvc
+  () "поточний User" as ifUser
+  () "lines()" as ifLines
+  () "stock()" as ifStock
+  () "create()" as ifCreate
+  () "setStatus(оплачено)" as ifStatus
+  () "recordAttempt()" as ifAttempt
+  () "Cart" as ifCart
+  () "ProductVariant" as ifVariant
+  () "Order" as ifOrder
+  () "Payment" as ifPayment
+  () "сховище" as ifStore
+}
+
+ui -- ifScreen
+buyer ..> ifScreen
+api -- ifSubmit
+ui ..> ifSubmit
+api -- ifPay
+ui ..> ifPay
+place -- ifPlace
+api ..> ifPlace
+place -- ifPaySvc
+api ..> ifPaySvc
+dao -- ifUser
+api ..> ifUser
+cart -- ifLines
+place ..> ifLines
+variant -- ifStock
+place ..> ifStock
+orders -- ifCreate
+place ..> ifCreate
+orders -- ifStatus
+place ..> ifStatus
+pay -- ifAttempt
+place ..> ifAttempt
+dao -- ifCart
+cart ..> ifCart
+dao -- ifVariant
+variant ..> ifVariant
+dao -- ifOrder
+orders ..> ifOrder
+dao -- ifPayment
+pay ..> ifPayment
+gateway -- ifResult
+pay ..> ifResult
+db -- ifStore
+dao ..> ifStore
+@enduml
