@@ -10,6 +10,8 @@ sequenceDiagram
     activate Handler
     Handler->>Cart: lines()
     Cart-->>Handler: порожній список
-    Handler-->>Buyer: замовлення не створено
-    deactivate Handler
+    break список порожній
+        Handler-->>Buyer: замовлення не створено
+        deactivate Handler
+    end
 ```
