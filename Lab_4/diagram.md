@@ -2,7 +2,7 @@
 
 Одна activity-діаграма на весь процес. Чотири шляхи Лаби 2 проходять по ній різними гілками.
 
-Успіх Лаби 2 після `create()` оплати не має: покупцю йде «замовлення створено». `сплатити()` є лише на шляху спроби оплати.
+Успіх Лаби 2 після `create()` оплати не має: покупцю йде «замовлення створено». `сплатити()` є лише на шляху спроби оплати. Після відповіді «успішно» дві смуги ділять дії: Замовлення ставить «оплачено» і покупцю йде підсумок. «Лишити статус створено» дією не є.
 
 ```mermaid
 flowchart TD
@@ -13,8 +13,8 @@ flowchart TD
         sendPay["надсилає сплатити"]
         hearEmpty["приймає: замовлення не створено, і не відповідає"]
         hearStock["приймає: замовлення не створено, і не відповідає"]
-        hearOk["приймає: замовлення створено, і не відповідає"]
         hearPlain["приймає: замовлення створено, і не відповідає"]
+        hearPaid["приймає підсумок, і не відповідає"]
         hearKeep["приймає: замовлення не видалено, і не відповідає"]
     end
 
@@ -36,17 +36,14 @@ flowchart TD
         result{"результат спроби?"}
         tellEmpty["надсилає: замовлення не створено"]
         tellStock["надсилає: замовлення не створено, кошик без змін"]
-        forkOk(("fork"))
-        holdOk["лишає статус створено"]
-        tellOk["надсилає: замовлення створено, і не чекає"]
-        joinOk(("join"))
-        forkKeep(("fork"))
-        holdKeep["лишає статус створено"]
+        barFork["────────"]
+        setPaid["Замовлення ставить статус оплачено"]
+        tellPaid["надсилає підсумок, і не чекає"]
+        barJoin["────────"]
         tellKeep["надсилає: замовлення не видалено, і не чекає"]
-        joinKeep(("join"))
         stopEmpty([кінець])
         stopStock([кінець])
-        stopOk([кінець])
+        stopPaid([кінець])
         stopKeep([кінець])
     end
 
@@ -89,18 +86,14 @@ flowchart TD
     acceptPay --> sendAttempt
     sendAttempt -->|повідомлення| payReply
     payReply --> result
-    result -->|успішно| forkOk
-    forkOk --> holdOk
-    forkOk --> tellOk
-    holdOk --> joinOk
-    tellOk -->|без очікування| hearOk
-    hearOk --> joinOk
-    joinOk --> stopOk
-    result -->|неуспішно| forkKeep
-    forkKeep --> holdKeep
-    forkKeep --> tellKeep
-    holdKeep --> joinKeep
+    result -->|успішно| barFork
+    barFork --> setPaid
+    barFork --> tellPaid
+    setPaid --> barJoin
+    tellPaid -->|без очікування| hearPaid
+    hearPaid --> barJoin
+    barJoin --> stopPaid
+    result -->|неуспішно| tellKeep
     tellKeep -->|без очікування| hearKeep
-    hearKeep --> joinKeep
-    joinKeep --> stopKeep
+    hearKeep --> stopKeep
 ```
