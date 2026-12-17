@@ -1,71 +1,122 @@
 @startuml
-left to right direction
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 70
+skinparam ranksep 46
+skinparam padding 10
+skinparam wrapWidth 100
+top to bottom direction
 
 actor "Покупець" as buyer
-component "Платіжний шлюз" as gateway
-() "результат спроби" as ifResult
 
 rectangle "Магазин одягу" {
+  () "екран" as ifScreen
   component "UI" as ui
+
+  () "submitOrder()" as ifSubmit
+  () "сплатити()" as ifPay
   component "API" as api
-  component "Сервіс оформлення" as place
+
+  () "placeOrder()" as ifPlace
+  () "сплатити()\nсервісу" as ifPaySvc
+  component "Сервіс\nоформлення" as place
+
+  () "lines()" as ifLines
+  () "stock()" as ifStock
+  () "create()" as ifCreate
+  () "setStatus\n(оплачено)" as ifStatus
+  () "recordAttempt()" as ifAttempt
+
   component "Кошик" as cart
   component "Варіанти" as variant
   component "Замовлення" as orders
   component "Оплата" as pay
-  component "Data Access" as dao
-  database "БД" as db
 
-  () "екран" as ifScreen
-  () "submitOrder()" as ifSubmit
-  () "сплатити()" as ifPay
-  () "placeOrder()" as ifPlace
-  () "сплатити() сервісу" as ifPaySvc
-  () "поточний User" as ifUser
-  () "lines()" as ifLines
-  () "stock()" as ifStock
-  () "create()" as ifCreate
-  () "setStatus(оплачено)" as ifStatus
-  () "recordAttempt()" as ifAttempt
   () "Cart" as ifCart
   () "ProductVariant" as ifVariant
   () "Order" as ifOrder
   () "Payment" as ifPayment
+  () "поточний\nUser" as ifUser
+  component "Data Access" as dao
+
   () "сховище" as ifStore
+  database "БД" as db
 }
 
-ui -- ifScreen
+() "результат\nспроби" as ifResult
+component "Платіжний\nшлюз" as gateway
+
+buyer -[hidden]down- ifScreen
+ifScreen -[hidden]right- ui
+ui -[hidden]down- ifSubmit
+ifSubmit -[hidden]right- ifPay
+ifSubmit -[hidden]down- api
+api -[hidden]down- ifPlace
+ifPlace -[hidden]right- ifPaySvc
+ifPlace -[hidden]down- place
+place -[hidden]down- ifLines
+ifLines -[hidden]down- ifStock
+ifStock -[hidden]down- ifCreate
+ifCreate -[hidden]down- ifStatus
+ifStatus -[hidden]down- ifAttempt
+ifLines -[hidden]right- cart
+ifStock -[hidden]right- variant
+ifCreate -[hidden]right- orders
+ifStatus -[hidden]right- orders
+ifAttempt -[hidden]right- pay
+cart -[hidden]down- variant
+variant -[hidden]down- orders
+orders -[hidden]down- pay
+cart -[hidden]down- ifCart
+variant -[hidden]down- ifVariant
+orders -[hidden]down- ifOrder
+pay -[hidden]down- ifPayment
+ifCart -[hidden]down- ifVariant
+ifVariant -[hidden]down- ifOrder
+ifOrder -[hidden]down- ifPayment
+ifPayment -[hidden]down- ifUser
+ifCart -[hidden]right- dao
+ifVariant -[hidden]right- dao
+ifOrder -[hidden]right- dao
+ifPayment -[hidden]right- dao
+ifUser -[hidden]right- dao
+dao -[hidden]down- ifStore
+ifStore -[hidden]right- db
+pay -[hidden]right- ifResult
+ifResult -[hidden]right- gateway
+
 buyer ..> ifScreen
-api -- ifSubmit
+ui -- ifScreen
 ui ..> ifSubmit
-api -- ifPay
+api -- ifSubmit
 ui ..> ifPay
-place -- ifPlace
+api -- ifPay
 api ..> ifPlace
-place -- ifPaySvc
+place -- ifPlace
 api ..> ifPaySvc
-dao -- ifUser
+place -- ifPaySvc
 api ..> ifUser
-cart -- ifLines
+dao -- ifUser
 place ..> ifLines
-variant -- ifStock
+cart -- ifLines
 place ..> ifStock
-orders -- ifCreate
+variant -- ifStock
 place ..> ifCreate
-orders -- ifStatus
+orders -- ifCreate
 place ..> ifStatus
-pay -- ifAttempt
+orders -- ifStatus
 place ..> ifAttempt
-dao -- ifCart
+pay -- ifAttempt
 cart ..> ifCart
-dao -- ifVariant
+dao -- ifCart
 variant ..> ifVariant
-dao -- ifOrder
+dao -- ifVariant
 orders ..> ifOrder
-dao -- ifPayment
+dao -- ifOrder
 pay ..> ifPayment
-gateway -- ifResult
-pay ..> ifResult
-db -- ifStore
+dao -- ifPayment
 dao ..> ifStore
+db -- ifStore
+pay ..> ifResult
+gateway -- ifResult
 @enduml
