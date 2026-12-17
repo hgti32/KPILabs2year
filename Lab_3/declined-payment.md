@@ -1,6 +1,7 @@
 # Оплата відхилена
 
-```mermaidsequenceDiagram
+```mermaid
+sequenceDiagram
     actor Buyer as Покупець
     participant Handler as Оформлення
     participant Cart as Кошик
