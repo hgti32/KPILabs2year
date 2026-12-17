@@ -7,16 +7,19 @@ sequenceDiagram
     participant Cart as Кошик
     participant Variant as Варіант
 
-    Buyer->>Handler: submitOrder()
-    activate Handler
-    Handler->>Cart: lines()
-    Cart-->>Handler: 1 позиція, кількість 2
+    Buyer->>+Handler: 1. submitOrder()
+    Handler->>Cart: 2. lines()
+    activate Cart
+    Cart-->>Handler: 3. 1 позиція, кількість 2
+    deactivate Cart
+
     loop по позиціях кошика
-        Handler->>Variant: stock()
-        Variant-->>Handler: 1
+        Handler->>+Variant: 4. stock()
+        Variant-->>-Handler: 5. 1
     end
-    Handler->>Handler: stockEnough(2) не проходить
+
+    Handler->>Handler: 6. stockEnough(2) не проходить
     Note over Cart: кошик без змін
-    Handler-->>Buyer: замовлення не створено
-    deactivate Handler
+    Handler-->>-Buyer: 7. замовлення не створено
+
 ```

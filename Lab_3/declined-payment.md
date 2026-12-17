@@ -1,7 +1,6 @@
 # Оплата відхилена
 
-```mermaid
-sequenceDiagram
+```sequenceDiagram
     actor Buyer as Покупець
     participant Handler as Оформлення
     participant Cart as Кошик
@@ -10,8 +9,10 @@ sequenceDiagram
     participant Payment as Оплата
 
     Buyer->>+Handler: 1. submitOrder()
-    Handler->>+Cart: 2. lines()
-    Cart-->>-Handler: 3. 1 позиція, 2 шт
+    Handler->>Cart: 2. lines()
+    activate Cart
+    Cart-->>Handler: 3. 1 позиція, 2 шт
+    deactivate Cart
     Handler->>+Variant: 4. stock()
     Variant-->>-Handler: 5. 5
     Handler->>Handler: 6. stockEnough(2)
@@ -34,4 +35,5 @@ sequenceDiagram
 
     deactivate Payment
     deactivate Handler
+
 ```

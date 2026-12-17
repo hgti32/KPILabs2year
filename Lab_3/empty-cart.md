@@ -6,12 +6,14 @@ sequenceDiagram
     participant Handler as Оформлення
     participant Cart as Кошик
 
-    Buyer->>Handler: submitOrder()
-    activate Handler
-    Handler->>Cart: lines()
-    Cart-->>Handler: порожній список
+    Buyer->>+Handler: 1. submitOrder()
+    Handler->>Cart: 2. lines()
+    activate Cart
+    Cart-->>Handler: 3. порожній список
+    deactivate Cart
+
     break список порожній
-        Handler-->>Buyer: замовлення не створено
-        deactivate Handler
+        Handler-->>-Buyer: 4. замовлення не створено
     end
+
 ```
